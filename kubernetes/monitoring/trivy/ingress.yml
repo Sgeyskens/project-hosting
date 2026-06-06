@@ -1,0 +1,31 @@
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-trivy-prometheus
+  namespace: monitoring
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: prom-trivy@kubernetescrd
+spec:
+  ingressClassName: traefik
+  rules:
+    - host: monitoring.banaantje.be
+      http:
+        paths:
+          - path: /prom-trivy
+            pathType: Prefix
+            backend:
+              service:
+                name: prom-kube-prometheus-stack-prometheus
+                port:
+                  number: 9090
+---
+apiVersion: traefik.containo.us/v1alpha1
+kind: Middleware
+metadata:
+  name: prom-trivy
+  namespace: monitoring
+spec:
+  stripPrefix:
+    prefixes:
+      - /prom-trivy

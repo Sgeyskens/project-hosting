@@ -1,0 +1,62 @@
+# Kubernetes Cluster Configuration using kind (Kubernetes IN Docker)
+# Defines a cluster named "project-hosting-cluster" with 3 control-plane nodes and 3 worker nodes.
+
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+name: project-hosting-cluster  # Name of the cluster
+
+nodes:
+  # Control-plane node 1 with port mappings and ingress label
+  - role: control-plane
+    kubeadmConfigPatches:
+      - |
+        kind: InitConfiguration
+        nodeRegistration:
+          kubeletExtraArgs:
+            node-labels: "ingress-ready=true"
+    extraPortMappings:
+      - containerPort: 80
+        hostPort: 80
+        protocol: TCP
+      - containerPort: 443
+        hostPort: 443
+        protocol: TCP
+      - containerPort: 4000
+        hostPort: 4000
+        protocol: TCP
+      - containerPort: 9090
+        hostPort: 9090
+        protocol: TCP
+      - containerPort: 3000
+        hostPort: 3000
+        protocol: TCP
+
+  # Worker node 1 with volume mounts
+  - role: worker
+    extraMounts:
+      - hostPath: /synced/Step3-kubernetes/nginx/html
+        containerPath: /mnt/nginx
+      - hostPath: /synced/Step3-kubernetes/fastapi/files
+        containerPath: /mnt/fastapi
+      - hostPath: /synced/Step3-kubernetes/database/database
+        containerPath: /mnt/mysql
+
+  # Worker node 2
+  - role: worker
+    extraMounts:
+      - hostPath: /synced/Step3-kubernetes/nginx/html
+        containerPath: /mnt/nginx
+      - hostPath: /synced/Step3-kubernetes/fastapi/files
+        containerPath: /mnt/fastapi
+      - hostPath: /synced/Step3-kubernetes/database/database
+        containerPath: /mnt/mysql
+
+  # Worker node 3
+  - role: worker
+    extraMounts:
+      - hostPath: /synced/Step3-kubernetes/nginx/html
+        containerPath: /mnt/nginx
+      - hostPath: /synced/Step3-kubernetes/fastapi/files
+        containerPath: /mnt/fastapi
+      - hostPath: /synced/Step3-kubernetes/database/database
+        containerPath: /mnt/mysql

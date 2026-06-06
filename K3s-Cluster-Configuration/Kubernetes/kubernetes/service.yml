@@ -1,0 +1,85 @@
+# NGINX Service to expose it within the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-service      # Name of the Nginx Service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  type: ClusterIP          # Service type that makes the service accessible within the cluster
+  selector:
+    app: nginx             # Selects Pods with the label "app: nginx"
+  ports:
+    - protocol: TCP        # Protocol used by the Service (TCP)
+      port: 80              # Port exposed by the Service (internal to the cluster)
+      targetPort: http      # Port on the target Pod that the Service forwards traffic to
+
+---
+# FastAPI Service to expose it externally or within the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: fastapi-service    # Name of the FastAPI Service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  type: ClusterIP          # Service type that makes it accessible within the cluster
+  selector:
+    app: fastapi           # Selects Pods with the label "app: fastapi"
+  ports:
+    - protocol: TCP        # Protocol used by the Service (TCP)
+      port: 4000            # Port exposed by the Service
+      targetPort: fastapi   # Port on the target Pod that the Service forwards traffic to
+
+---
+# MySQL Service to expose the database within the cluster
+apiVersion: v1
+kind: Service
+metadata:
+  name: mysql-service      # Name of the MySQL Service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  type: ClusterIP          # Service type that makes the service accessible within the cluster
+  selector:
+    app: mysql             # Selects Pods with the label "app: mysql"
+  ports:
+    - protocol: TCP        # Protocol used by the Service (TCP)
+      port: 3306            # Port exposed by the Service for MySQL
+      targetPort: mysql     # Port on the target Pod where traffic is directed to MySQL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: prometheus-service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  selector:
+    app: prometheus
+  ports:
+    - protocol: TCP
+      port: 9090
+      targetPort: prometheus
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana-service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  selector:
+    app: grafana
+  ports:
+    - protocol: TCP
+      port: 3000
+      targetPort: grafana
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nginx-exporter-service
+  namespace: customer001       # Namespace where the Service is deployed
+spec:
+  selector:
+    app: nginx-exporter
+  ports:
+    - protocol: TCP
+      port: 9113
+      targetPort: nginx-exporter

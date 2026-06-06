@@ -1,0 +1,20 @@
+---
+- name: Fetch installed package list from Ubuntu host
+  hosts: all
+  gather_facts: no
+
+  tasks:
+    - name: List installed packages
+      ansible.builtin.shell: dpkg-query -W -f='${Package}\n'
+      register: package_output
+
+    - name: Save package list to a file on the remote host
+      ansible.builtin.copy:
+        content: "{{ package_output.stdout }}"
+        dest: /tmp/installed_packages.txt
+
+    - name: Fetch the file from remote host to control node
+      ansible.builtin.fetch:
+        src: /tmp/installed_packages.txt
+        dest: ./files/{{ inventory_hostname }}.txt
+        flat: yes

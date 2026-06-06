@@ -1,0 +1,35 @@
+---
+- name: Install and configure ClamAV
+  hosts: all
+  become: yes
+
+  tasks:
+    - name: Update apt cache
+      apt:
+        update_cache: yes
+        cache_valid_time: 3600
+    - name: Install ClamAV and update daemon
+      apt:
+        name:
+          - clamav
+          - clamav-freshclam
+        state: present
+        update_cache: yes
+
+    - name: Stop clamav-freshclam to allow manual update
+      systemd:
+        name: clamav-freshclam
+        state: stopped
+
+    - name: Manually update ClamAV signatures
+      command: freshclam
+      register: freshclam_output
+      changed_when: "'bytecode.cvd' in freshclam_output.stdout or 'main.cvd' in freshclam_output.stdout"
+      failed_when: freshclam_output.rc != 0 and '"already up to date"' not in freshclam_output.stdout
+
+    - name: Restart clamav-freshclam daemon
+      systemd:
+        name: clamav-freshclam
+        state: started
+        enabled: yes
+

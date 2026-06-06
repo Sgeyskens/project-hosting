@@ -1,0 +1,67 @@
+---
+# Playbook to install Trivy and set up system-wide vulnerability scan cron jobs
+- name: Install and configure Trivy vulnerability scanner
+  hosts: all
+  become: true
+  vars:
+    trivy_key_url: https://aquasecurity.github.io/trivy-repo/deb/public.key
+    trivy_repo: "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb {{ ansible_distribution_release }} main"
+
+
+  tasks:
+    ###########################################################################
+    # Install Trivy
+    ###########################################################################
+
+    - name: Ensure required packages are installed
+      apt:
+        name:
+          - wget
+          - apt-transport-https
+          - gnupg
+          - lsb-release
+        state: present
+        update_cache: yes
+
+    - name: Add Trivy GPG key
+      ansible.builtin.apt_key:
+        url: "{{ trivy_key_url }}"
+        keyring: /usr/share/keyrings/trivy.gpg
+        state: present
+
+    - name: Add Trivy APT repository
+      ansible.builtin.apt_repository:
+        repo: "{{ trivy_repo }}"
+        filename: trivy
+        update_cache: yes
+        state: present
+
+    - name: Install Trivy
+      apt:
+        name: trivy
+        state: present
+
+- name: Set up system-wide cron jobs
+  hosts: all
+  become: true   # to run as root
+  vars:
+    image_scan_script: vulnerability.sh
+    image_scan_path: /usr/local/bin/vulnerabilty.sh
+  tasks:
+    ###########################################################################
+    # Deploy scan script and system-wide cron jobs
+    ###########################################################################
+
+    - name: Copy Trivy image scan script to /usr/local/bin
+      ansible.builtin.copy:
+        src: "{{ image_scan_script }}"
+        dest: "{{ image_scan_path }}"
+        mode: '0755'
+
+    - name: Schedule daily Trivy vulnerability scan at 00:05
+      ansible.builtin.cron:
+        name: "Daily Trivy vulnerability FS Scan"
+        minute: "5"
+        hour: "*"
+        user: root
+        job: "/usr/local/bin/vulnerabilty.sh >> /var/log/vulnerability_cron.log 2>&1"

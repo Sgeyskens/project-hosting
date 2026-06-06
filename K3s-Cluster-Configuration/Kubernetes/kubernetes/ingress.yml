@@ -1,0 +1,76 @@
+# API version and kind of the Kubernetes resource
+apiVersion: networking.k8s.io/v1
+kind: Ingress  # Defines the type of the resource as an Ingress, which exposes HTTP and HTTPS services
+
+# Metadata about the Ingress, including its name and namespace
+metadata:
+  name: ingress  # The name of the Ingress resource
+  namespace: customer001  # The namespace in which this Ingress will be created
+  annotations:
+    kubernetes.io/ingress.class: nginx  # Specifies that the NGINX Ingress controller should handle this
+# Specification of the Ingress
+spec:
+  # Defining rules to route traffic based on host and path
+  rules:
+    # Rule for the main host (host will be 'hosting.banaantje.be')
+    - host: hosting.banaantje.be  # The host that the Ingress will handle traffic for
+      http:
+        # List of paths to route traffic to specific services
+        paths:
+          - path: /  # The root path (i.e., '/' will route traffic to the nginx service)
+            pathType: Prefix  # Matches any path starting with '/'
+            backend:
+              service:
+                name: nginx-service  # Name of the Service to route traffic to (nginx)
+                port:
+                  name: http  # The port name defined in the nginx service
+
+          - path: /api  # Path for API traffic (e.g., 'hosting.banaantje.be/api')
+            pathType: Prefix  # Matches any path starting with '/api'
+            backend:
+              service:
+                name: fastapi-service  # Name of the Service to route traffic to (FastAPI)
+                port:
+                  name: fastapi  # The port name defined in the FastAPI service
+
+          - path: /prometheus  # Path for API traffic (e.g., 'hosting.banaantje.be/api')
+            pathType: Prefix  # Matches any path starting with '/api'
+            backend:
+              service:
+                name: prometheus-service  # Name of the Service to route traffic to (FastAPI)
+                port:
+                  name: prometheus  # The port name defined in the FastAPI service
+
+          # - path: /grafana
+          #   pathType: ImplementationSpecific
+          #   backend:
+          #     service:
+          #       name: grafana-service
+          #       port:
+          #         name: grafana
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress  # Defines the type of the resource as an Ingress, which exposes HTTP and HTTPS services
+
+metadata:
+  name: ingress-grafana  # The name of the Ingress resource
+  namespace: customer001  # The namespace in which this Ingress will be created
+  annotations:
+    kubernetes.io/ingress.class: nginx  # Specifies that the NGINX Ingress controller should handle this
+    nginx.ingress.kubernetes.io/rewrite-target: /$2  # Rewrites paths after /grafana to ensure Grafana works correctly
+
+spec:
+  rules:
+    # Rule for the main host (host will be 'monitoring.banaantje.be')
+    - host: monitoring.banaantje.be  # The host that the Ingress will handle traffic for
+      http:
+        paths:
+          # Route requests starting with /grafana to the Grafana service
+          - path: /grafana(/|$)(.*)  # This ensures that URLs under /grafana/ are rewritten properly
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: grafana-service  # The name of the Grafana Service
+                port:
+                  name: grafana  # The port name as defined in your Grafana Service
+

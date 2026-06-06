@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ServerInventory>
+  <Description>This document outlines the virtualized network and server setup hosted on a Proxmox system.</Description>
+
+  <Hosts>
+
+    <Host name="Proxmox">
+      <Interface>
+        <ProxmoxInterface>vmbr0</ProxmoxInterface>
+        <OSInterface></OSInterface>
+        <IPAddress>170.16.101.170</IPAddress>
+        <InterfaceRole>WAN</InterfaceRole>
+        <ServerRole>Proxmox Host</ServerRole>
+        <OS>Proxmox 8.3.5</OS>
+        <Notes>Hosts all other machines</Notes>
+      </Interface>
+      <Interface>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface></OSInterface>
+        <IPAddress></IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole></ServerRole>
+        <OS></OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+    <Host name="pfSense">
+      <Interface>
+        <ProxmoxInterface>vmbr0</ProxmoxInterface>
+        <OSInterface>vtnet0</OSInterface>
+        <IPAddress>170.16.101.179</IPAddress>
+        <InterfaceRole>WAN</InterfaceRole>
+        <ServerRole>Firewall</ServerRole>
+        <OS>pfSense 2.7.2-release</OS>
+        <Notes></Notes>
+      </Interface>
+      <Interface>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>vtnet1</OSInterface>
+        <IPAddress>192.168.1.254</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole></ServerRole>
+        <OS></OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+    <Host name="pfSense-backup">
+      <Interface>
+        <ProxmoxInterface>vmbr0</ProxmoxInterface>
+        <OSInterface>vtnet0</OSInterface>
+        <IPAddress>170.16.101.239</IPAddress>
+        <InterfaceRole>WAN</InterfaceRole>
+        <ServerRole>Firewall</ServerRole>
+        <OS>pfSense 2.7.2-release</OS>
+        <Notes></Notes>
+      </Interface>
+      <Interface>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>vtnet1</OSInterface>
+        <IPAddress>192.168.1.253</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole></ServerRole>
+        <OS></OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+    <Host name="TrueNAS">
+      <Interface>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>ens18</OSInterface>
+        <IPAddress>192.168.1.20</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole>NFS Server</ServerRole>
+        <OS>TrueNAS SCALE ElectricEel 24.10</OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+        <Host name="DNS-server">
+      <Interface>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>ens18</OSInterface>
+        <IPAddress>192.168.1.104</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole>DNS-server</ServerRole>
+        <OS>Ubuntu 24.04.2</OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+  
+
+    <Host name="Kubernetes-master-node">
+      <Interface>
+        <Hostname>ubuntu-vm-0</Hostname>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>ens18</OSInterface>
+        <IPAddress>192.168.1.10</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole>Kubernetes Master Node</ServerRole>
+        <OS>Ubuntu 24.04.2</OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+    <Host name="Kubernetes-slave-node-1">
+      <Interface>
+        <Hostname>ubuntu-vm-1</Hostname>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>ens18</OSInterface>
+        <IPAddress>192.168.1.11</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole>Kubernetes Slave Node</ServerRole>
+        <OS>Ubuntu 24.04.2</OS>
+        <Notes></Notes>
+      </Interface>
+       </Host>
+
+    <Host name="Kubernetes-slave-node-2">
+      <Interface>
+        <Hostname>ubuntu-vm-2</Hostname>
+        <ProxmoxInterface>vmbr1</ProxmoxInterface>
+        <OSInterface>ens18</OSInterface>
+        <IPAddress>192.168.1.12</IPAddress>
+        <InterfaceRole>LAN</InterfaceRole>
+        <ServerRole>Kubernetes Slave Node</ServerRole>
+        <OS>Ubuntu 24.04.2</OS>
+        <Notes></Notes>
+      </Interface>
+    </Host>
+
+  </Hosts>
+</ServerInventory>

@@ -1,0 +1,148 @@
+# -------------------------------
+# Namespace
+# -------------------------------
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: monitoring
+  labels:
+    name: monitoring
+
+---
+# -------------------------------
+# Persistent Volume
+# -------------------------------
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: monitoring
+  labels:
+    type: local
+spec:
+  storageClassName:
+  capacity:
+    storage: 3Gi
+  accessModes:
+    - ReadWriteOnce
+  hostPath:
+    path: "/mnt/data/grafana"
+    type: DirectoryOrCreate
+
+---
+# -------------------------------
+# Persistent Volume Claim
+# -------------------------------
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: grafana-data
+  namespace: monitoring
+spec:
+  storageClassName: local-path
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: 1Gi
+
+
+---
+# -------------------------------
+# ConfigMap for Grafana
+# -------------------------------
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: monitoring
+data:
+  datasources.yml: |
+    apiVersion: 1
+
+    datasources:
+      - name: Loki-proxmox
+        type: Loki
+        access: proxy
+        url: http://monitoring.banaantje.be/loki
+        isDefault: true
+        editable: true
+
+---
+# -------------------------------
+# Grafana Deployment
+# -------------------------------
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      securityContext:
+        runAsUser: 472
+        runAsGroup: 472
+        fsGroup: 472
+      containers:
+        - name: grafana
+          image: grafana/grafana:8.1.0
+          ports:
+            - containerPort: 3000
+              name: grafana
+          env:
+            - name: GF_SECURITY_ADMIN_PASSWORD
+              value: "admin"
+            - name: GF_USERS_ALLOW_SIGN_UP
+              value: "false"
+            - name: GF_LIVE_ALLOWED_ORIGINS
+              value: http://monitoring.banaantje.be
+            - name: GF_SERVER_ROOT_URL
+              value: "/grafana"
+          readinessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          volumeMounts:
+            - name: grafana-data
+              mountPath: /var/lib/grafana
+            - name: grafana-config
+              mountPath: /etc/grafana/provisioning/datasources
+      volumes:
+        - name: grafana-config
+          configMap:
+            name: grafana-config
+        - name: grafana-data
+          persistentVolumeClaim:
+            claimName: grafana-data
+
+---
+# -------------------------------
+# Grafana Service
+# -------------------------------
+apiVersion: v1
+kind: Service
+metadata:
+  name: service-grafana
+  namespace: monitoring
+spec:
+  selector:
+    app: grafana
+  type: ClusterIP
+  ports:
+    - name: grafana
+      port: 3000
+      targetPort: 3000

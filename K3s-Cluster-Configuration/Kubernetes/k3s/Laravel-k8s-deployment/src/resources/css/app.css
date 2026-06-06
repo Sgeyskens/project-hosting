@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+[x-cloak] {
+    display: none;
+}
+
+.cards-vh {
+    height: 32vh;
+    object-fit: cover;
+}
+
+.textarea-competition {
+    resize: none;
+    overflow: hidden;
+}
+
+.button-grayed-places {
+    background-color: lightgray !important;
+}
+
+.button-grayed-places:hover {
+    background-color: lightgray !important;
+}
+
+.button-grayed-places:active {
+    background-color: lightgray !important;
+}
+
+@media (max-width: 640px) {
+    #rankingrightdiv {
+        position: revert;
+        margin-top: 10px;
+        margin-bottom: 10px;
+
+    }
+    #rankingbigdiv {
+        display: inline-block;
+        position: revert;
+    }
+}

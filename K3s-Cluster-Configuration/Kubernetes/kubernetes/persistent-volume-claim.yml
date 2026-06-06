@@ -1,0 +1,71 @@
+# API version and kind of the Kubernetes resource
+apiVersion: v1
+kind: PersistentVolumeClaim  # Defines the type of the resource as a PersistentVolumeClaim
+
+# Metadata about the PersistentVolumeClaim, including its name and namespace
+metadata:
+  name: mysql-data  # The name of the PersistentVolumeClaim, used to reference it in the cluster
+  namespace: customer001  # The namespace in which this PVC will be created
+
+# Specification of the PersistentVolumeClaim
+spec:
+  storageClassName: standard  # The storage class used for provisioning the volume
+  accessModes:
+    - ReadWriteOnce  # The access mode for this claim: ReadWriteOnce means the volume can be mounted as read-write by a single node at a time
+  resources:
+    requests:
+      storage: 1Gi  # The amount of storage requested by this PVC (1Gi = 1 Gigabyte)
+---
+# API version and kind of the Kubernetes resource
+apiVersion: v1
+kind: PersistentVolumeClaim  # Defines the type of the resource as a PersistentVolumeClaim
+
+# Metadata about the PersistentVolumeClaim, including its name and namespace
+metadata:
+  name: prometheus-data  # The name of the PersistentVolumeClaim, used to reference it in the cluster
+  namespace: customer001  # The namespace in which this PVC will be created
+
+# Specification of the PersistentVolumeClaim
+spec:
+  storageClassName: standard  # The storage class used for provisioning the volume
+  accessModes:
+    - ReadWriteOnce  # The access mode for this claim: ReadWriteOnce means the volume can be mounted as read-write by a single node at a time
+  resources:
+    requests:
+      storage: 1Gi  # The amount of storage requested by this PVC (1Gi = 1 Gigabyte)
+---
+# API version and kind of the Kubernetes resource
+apiVersion: v1
+kind: PersistentVolumeClaim  # Defines the type of the resource as a PersistentVolumeClaim
+
+# Metadata about the PersistentVolumeClaim, including its name and namespace
+metadata:
+  name: grafana-data  # The name of the PersistentVolumeClaim, used to reference it in the cluster
+  namespace: customer001  # The namespace in which this PVC will be created
+
+# Specification of the PersistentVolumeClaim
+spec:
+  storageClassName: standard  # The storage class used for provisioning the volume
+  accessModes:
+    - ReadWriteOnce  # The access mode for this claim: ReadWriteOnce means the volume can be mounted as read-write by a single node at a time
+  resources:
+    requests:
+      storage: 1Gi  # The amount of storage requested by this PVC (1Gi = 1 Gigabyte)
+
+---
+
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: webfiles-pvc
+  namespace: customer001
+spec:
+  storageClassName: ""
+  accessModes:
+    - ReadWriteMany
+  resources:
+    requests:
+      storage: 1Gi
+  selector:
+    matchLabels:
+      pv-name: ftp-webfiles

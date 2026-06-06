@@ -1,0 +1,5 @@
+kubectl create secret docker-registry regcred \
+  --docker-server=docker.io \
+  --docker-username=projecthostingvco3 \
+  --docker-password=ProjecthostingVCO3! \
+  --docker-email=otisschool10@gmail.com

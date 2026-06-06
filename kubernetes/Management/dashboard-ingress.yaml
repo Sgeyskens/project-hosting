@@ -1,0 +1,92 @@
+# Create: /root/kubernetes/Management/dashboard-ingress.yaml
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: dashboard-ingress
+  namespace: management
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: web,websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    cert-manager.io/cluster-issuer: selfsigned-cluster-issuer
+    traefik.ingress.kubernetes.io/redirect-scheme: https
+spec:
+  ingressClassName: traefik
+  tls:
+  - hosts:
+    - dashboard.banaantje.be
+    secretName: dashboard-tls-new
+  rules:
+  - host: dashboard.banaantje.be
+    http:
+      paths:
+      - path: /
+        pathType: Prefix
+        backend:
+          service:
+            name: dashboard-service
+            port:
+              number: 8000
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: dashboard-service
+spec:
+  selector:
+    app: dashboard
+  ports:
+  - port: 8000
+    targetPort: 8000
+  type: ClusterIP
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dashboard-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: dashboard
+  template:
+    metadata:
+      labels:
+        app: dashboard
+    spec:
+      containers:
+      - name: dashboard
+        image: projecthostingvco3/management-dashboard:latest
+        ports:
+        - containerPort: 8000
+        volumeMounts:
+        - name: data-volume
+          mountPath: /app/data
+        - name: k8s-config
+          mountPath: /root/.kube
+          readOnly: true
+        - name: laravel-deployment
+          mountPath: /root/kubernetes
+          readOnly: true
+        - name: docker-sock
+          mountPath: /var/run/docker.sock
+        env:
+        - name: PYTHONUNBUFFERED
+          value: "1"
+        imagePullPolicy: Always
+        securityContext:
+          privileged: true
+      volumes:
+      - name: data-volume
+        persistentVolumeClaim:
+          claimName: dashboard-data-pvc
+      - name: k8s-config
+        configMap:
+          name: kubeconfig
+      - name: laravel-deployment
+        hostPath:
+          path: /root/kubernetes
+          type: Directory
+      - name: docker-sock
+        hostPath:
+          path: /var/run/docker.sock
+          type: Socket

@@ -1,0 +1,39 @@
+# API version and kind of the Kubernetes resource
+apiVersion: v1
+kind: PersistentVolume  # Defines the type of the resource as a PersistentVolume
+
+# Metadata about the PersistentVolume, including its name and labels
+metadata:
+  name: custemer001-pv  # The name of the PersistentVolume, used to reference it in the cluster
+  labels:
+    type: local  # Label for identifying the type of storage (e.g., 'local' for local storage)
+
+# Specification of the PersistentVolume
+spec:
+  storageClassName: standard  # The storage class used for provisioning the volume
+  capacity:
+    storage: 3Gi  # The amount of storage available in this volume (1Gi = 1 Gigabyte)
+  accessModes:
+    - ReadWriteOnce  # The access mode for this volume: ReadWriteOnce means it can be mounted as read-write by a single node
+  hostPath:
+    path: "/etc/customer001"  # The local directory on the node where the volume is stored
+
+---
+
+apiVersion: v1
+kind: PersistentVolume
+metadata:
+  name: ftp-webfiles-pv
+  labels:
+    pv-name: ftp-webfiles
+spec:
+  storageClassName: ""
+  capacity:
+    storage: 1Gi
+  accessModes:
+    - ReadWriteMany
+  persistentVolumeReclaimPolicy: Retain
+  nfs:
+    server: 192.168.1.20
+    path: /mnt/pool1/userdata/klant/test.banaantje.be
+

@@ -1,0 +1,55 @@
+---
+- name: Install and Run ClamAV Full System Scan
+  hosts: all
+  become: yes
+  vars:
+    clamav_log_dir: /var/log/clamav
+    clamav_scan_log: "{{ clamav_log_dir }}/clamav-scan-{{ ansible_date_time.date }}.log"
+
+  tasks:
+    - name: Ensure ClamAV packages are installed
+      apt:
+        name:
+          - clamav
+          - clamav-daemon
+        state: present
+        update_cache: yes
+
+    - name: Ensure clamav log directory exists
+      file:
+        path: "{{ clamav_log_dir }}"
+        state: directory
+        owner: clamav
+        group: clamav
+        mode: '0755'
+
+    - name: Stop clamav-freshclam service (to avoid DB lock conflicts)
+      service:
+        name: clamav-freshclam
+        state: stopped
+      ignore_errors: yes
+
+    - name: Update ClamAV virus database
+      command: freshclam
+      register: freshclam_result
+      changed_when: "'bytecode.cvd' in freshclam_result.stdout or 'main.cvd' in freshclam_result.stdout"
+
+    - name: Start clamav-freshclam service
+      service:
+        name: clamav-freshclam
+        state: started
+      ignore_errors: yes
+
+    - name: Run full system ClamAV scan
+      command: clamscan -r -i --log="{{ clamav_scan_log }}" /root/kubernetes
+      register: clamav_scan
+      ignore_errors: yes
+
+    - name: Show infected files if found
+      debug:
+        msg: "{{ clamav_scan.stdout_lines }}"
+      when: clamav_scan.rc != 0
+
+    - name: Print scan log file location
+      debug:
+        msg: "Scan log saved to {{ clamav_scan_log }}"

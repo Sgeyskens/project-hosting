@@ -1,0 +1,35 @@
+- hosts: all
+  become: true
+
+  tasks:
+    - name: Enable UFW
+      command: ufw --force enable
+
+    - name: Allow SSH and SFTP (port 22)
+      ufw:
+        rule: allow
+        port: 22
+        proto: tcp
+
+    - name: Allow HTTP (port 80)
+      ufw:
+        rule: allow
+        port: 80
+        proto: tcp
+
+    - name: Allow HTTPS (port 443)
+      ufw:
+        rule: allow
+        port: 443
+        proto: tcp
+
+    - name: Deny all TCP
+      ufw:
+        rule: deny
+        proto: tcp
+
+
+    - name: Deny all TCP
+      ufw:
+        rule: deny
+        proto: udp

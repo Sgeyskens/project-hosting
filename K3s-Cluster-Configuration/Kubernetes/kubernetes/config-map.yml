@@ -1,0 +1,214 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: nginx-config
+  namespace: customer001
+data:
+  nginx.conf: |
+    # Define the user under which the Nginx worker processes run
+    user nginx;
+
+    # Set the number of worker processes (usually equal to the number of CPU cores)
+    worker_processes 1;
+
+    # Error log path and log level
+    error_log /var/log/nginx/error.log warn;
+
+    # PID file for the master process
+    pid /var/run/nginx.pid;
+
+    # ---------------------------
+    # Connection handling settings
+    # ---------------------------
+    events {
+        # Maximum number of simultaneous connections per worker process
+        worker_connections 1024;
+    }
+
+    # ---------------------------
+    # HTTP server settings
+    # ---------------------------
+    http {
+        # Include MIME types for file extension to content type mapping
+        include /etc/nginx/mime.types;
+
+        # Default content type when one is not provided
+        default_type application/octet-stream;
+
+        # Define a custom log format for access logging
+        log_format main '$remote_addr - $remote_user [$time_local] "$request" '
+                        '$status $body_bytes_sent "$http_referer" '
+                        '"$http_user_agent" "$http_x_forwarded_for"';
+
+        # Access log path using the defined log format
+        access_log /var/log/nginx/access.log main;
+
+        # Enable sendfile for efficient file transfers
+        sendfile on;
+
+        # Time a connection will stay open (in seconds)
+        keepalive_timeout 65;
+
+        # ---------------------------
+        # Server block for HTTP port 80
+        # ---------------------------
+        server {
+            listen 80;                   # Listen on HTTP port 80
+            server_name hosting.banaantje.be www.hosting.banaantje.be;      # Server name (update for actual domain if needed)
+
+            # Root location handler
+            location / {
+                root /usr/share/nginx/html;  # Root directory to serve files
+                index index.html;            # Default file to serve
+            }
+
+            # Disable sendfile for this server block if needed (e.g., for live reload setups)
+            sendfile off;
+
+            # Endpoint for exposing Nginx stats (useful for monitoring)
+            location /metrics {
+                stub_status on;     # Enable basic Nginx status metrics
+                allow all;          # Allow access from any IP (restrict in production)
+            }
+        }
+    }
+  mime.types: |
+
+    types {
+        text/html                                        html htm shtml;
+        text/css                                         css;
+        text/xml                                         xml;
+        image/gif                                        gif;
+        image/jpeg                                       jpeg jpg;
+        application/javascript                           js;
+        application/atom+xml                             atom;
+        application/rss+xml                              rss;
+
+        text/mathml                                      mml;
+        text/plain                                       txt;
+        text/vnd.sun.j2me.app-descriptor                 jad;
+        text/vnd.wap.wml                                 wml;
+        text/x-component                                 htc;
+
+        image/avif                                       avif;
+        image/png                                        png;
+        image/svg+xml                                    svg svgz;
+        image/tiff                                       tif tiff;
+        image/vnd.wap.wbmp                               wbmp;
+        image/webp                                       webp;
+        image/x-icon                                     ico;
+        image/x-jng                                      jng;
+        image/x-ms-bmp                                   bmp;
+
+        font/woff                                        woff;
+        font/woff2                                       woff2;
+
+        application/java-archive                         jar war ear;
+        application/json                                 json;
+        application/mac-binhex40                         hqx;
+        application/msword                               doc;
+        application/pdf                                  pdf;
+        application/postscript                           ps eps ai;
+        application/rtf                                  rtf;
+        application/vnd.apple.mpegurl                    m3u8;
+        application/vnd.google-earth.kml+xml             kml;
+        application/vnd.google-earth.kmz                 kmz;
+        application/vnd.ms-excel                         xls;
+        application/vnd.ms-fontobject                    eot;
+        application/vnd.ms-powerpoint                    ppt;
+        application/vnd.oasis.opendocument.graphics      odg;
+        application/vnd.oasis.opendocument.presentation  odp;
+        application/vnd.oasis.opendocument.spreadsheet   ods;
+        application/vnd.oasis.opendocument.text          odt;
+        application/vnd.openxmlformats-officedocument.presentationml.presentation
+                                                        pptx;
+        application/vnd.openxmlformats-officedocument.spreadsheetml.sheet
+                                                        xlsx;
+        application/vnd.openxmlformats-officedocument.wordprocessingml.document
+                                                        docx;
+        application/vnd.wap.wmlc                         wmlc;
+        application/wasm                                 wasm;
+        application/x-7z-compressed                      7z;
+        application/x-cocoa                              cco;
+        application/x-java-archive-diff                  jardiff;
+        application/x-java-jnlp-file                     jnlp;
+        application/x-makeself                           run;
+        application/x-perl                               pl pm;
+        application/x-pilot                              prc pdb;
+        application/x-rar-compressed                     rar;
+        application/x-redhat-package-manager             rpm;
+        application/x-sea                                sea;
+        application/x-shockwave-flash                    swf;
+        application/x-stuffit                            sit;
+        application/x-tcl                                tcl tk;
+        application/x-x509-ca-cert                       der pem crt;
+        application/x-xpinstall                          xpi;
+        application/xhtml+xml                            xhtml;
+        application/xspf+xml                             xspf;
+        application/zip                                  zip;
+
+        application/octet-stream                         bin exe dll;
+        application/octet-stream                         deb;
+        application/octet-stream                         dmg;
+        application/octet-stream                         iso img;
+        application/octet-stream                         msi msp msm;
+
+        audio/midi                                       mid midi kar;
+        audio/mpeg                                       mp3;
+        audio/ogg                                        ogg;
+        audio/x-m4a                                      m4a;
+        audio/x-realaudio                                ra;
+
+        video/3gpp                                       3gpp 3gp;
+        video/mp2t                                       ts;
+        video/mp4                                        mp4;
+        video/mpeg                                       mpeg mpg;
+        video/quicktime                                  mov;
+        video/webm                                       webm;
+        video/x-flv                                      flv;
+        video/x-m4v                                      m4v;
+        video/x-mng                                      mng;
+        video/x-ms-asf                                   asx asf;
+        video/x-ms-wmv                                   wmv;
+        video/x-msvideo                                  avi;
+    }
+
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-config
+  namespace: customer001
+data:
+  prometheus.yml: |
+    global:
+      scrape_interval: 15s
+      evaluation_interval: 15s
+
+    scrape_configs:
+      - job_name: 'prometheus'
+        static_configs:
+          - targets: ['localhost:9090']
+
+      - job_name: 'nginx-exporter'
+        static_configs:
+          - targets: ['nginx-exporter-service.customer001.svc.cluster.local:9113']
+
+---
+
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-config
+  namespace: customer001
+data:
+  datasources.yml: |
+    apiVersion: 1
+
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        access: proxy
+        url: http://hosting.banaantje.be/prometheus
+        isDefault: true
+        editable: true
